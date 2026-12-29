@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Snack Bar POS</title>
+<link rel="icon" href="/img/logo.svg">
+<style>
+:root{color-scheme:dark;--bg:#0c0f11;--panel:#14191c;--raised:#1d2428;--line:#2a3338;--ink:#eef3f4;--mute:#9aa8ae;--accent:#35c2d6;--pay:#0f7f92;--bad:#ff8a80;--ok:#6fdcae;--warn:#ffcf70}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;height:100dvh;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif;display:grid;grid-template-columns:190px minmax(0,1fr) 370px;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}h1,h2,p{margin:0}h2{font-size:17px;font-weight:600}
+.amt,time{font-variant-numeric:tabular-nums;white-space:nowrap}
+#side{background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px 18px}.brand img{width:34px;height:34px}h1{font-size:17px;line-height:1.15}
+.nav{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;background:none;border:0;border-radius:8px;text-align:left}.nav svg{width:20px;height:20px;flex:none}
+.nav:hover{background:var(--raised)}.nav[aria-current=page]{background:#12343b;color:var(--accent);font-weight:600}
+#cashier{margin-top:auto;border-top:1px solid var(--line);border-radius:0 0 8px 8px;min-height:62px}#cashier small{display:block;color:var(--mute)}
+#work{display:flex;flex-direction:column;min-width:0;min-height:0}
+#top{display:flex;align-items:center;gap:16px;padding:14px 20px}#search{flex:1;min-width:0;max-width:440px;min-height:44px;padding:0 14px;background:var(--raised);border:1px solid var(--line);border-radius:8px}
+#search::placeholder{color:var(--mute)}#link{margin-left:auto;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px}#link::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+#link[data-s=connected]{color:var(--ok)}#link[data-s=demo]{color:var(--warn)}#link[data-s=error]{color:var(--bad)}#top time{color:var(--mute)}
+.view{flex:1;min-height:0;display:flex;flex-direction:column}
+#cats{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 14px}.chip{min-height:38px;padding:0 16px;background:none;border:1px solid var(--line);border-radius:19px}.chip[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:600}
+#items{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;padding:3px 20px 16px;align-content:start;grid-auto-rows:max-content}
+.item{padding:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;text-align:left;display:flex;flex-direction:column}
+.item:hover{border-color:var(--accent)}.item:active{background:#12343b}.item img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--raised)}
+.item b,.item span{padding:0 12px}.item b{font-weight:600;padding-top:9px}.item span{color:var(--accent);padding-bottom:10px}
+#keys{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:12px 20px;border-top:1px solid var(--line)}
+.key{min-height:50px;padding:0 8px;background:var(--raised);border:1px solid var(--line);border-radius:8px;font-weight:600}.key:hover:not(:disabled){border-color:var(--accent)}.danger{color:var(--bad)}
+#sale{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;padding:18px 0 16px}
+#sale header{display:flex;justify-content:space-between;align-items:baseline;padding:0 18px 10px}#no{color:var(--mute);font-size:13px}
+#basket{list-style:none;margin:0;padding:0 18px;flex:1;min-height:90px;overflow:auto}#basket li{padding:9px 0;border-top:1px solid var(--line)}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto 62px 34px;gap:8px;align-items:center}.line>.amt{text-align:right}.line span:first-child{overflow-wrap:anywhere}
+.qty{display:flex;align-items:center}.qty span{min-width:26px;text-align:center}.sq{width:34px;height:34px;padding:0;background:var(--raised);border:1px solid var(--line);border-radius:7px}.sq:hover:not(:disabled){border-color:var(--accent)}
+#basket .voided{color:var(--bad);font-size:13px;padding:6px 0}#none{color:var(--mute);padding:10px 18px}
+dl{margin:0;padding:12px 18px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:5px}dd{margin:0;text-align:right}.due{font-size:24px;font-weight:700;color:var(--accent)}
+#pay{margin:0 18px;min-height:60px;background:var(--pay);color:#fff;border:0;border-radius:9px;font-size:19px;font-weight:700}#pay:hover:not(:disabled){background:#12879b}
+#msg{min-height:38px;padding:10px 18px 0;font-size:13px;color:var(--mute);overflow-wrap:anywhere}#msg.ok{color:var(--ok)}#msg.demo{color:var(--warn)}#msg.bad{color:var(--bad);font-size:14px}
+#orders{padding:0 20px 16px}.bar{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding-bottom:12px}.bar label{display:flex;gap:8px;align-items:center;min-height:38px}.bar .amt{margin-left:auto;font-weight:600}
+#log{list-style:none;margin:0;padding:0;overflow:auto;flex:1;min-height:0}#log li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 16px;align-items:center;padding:11px 14px;background:var(--panel);border:1px solid var(--line);border-radius:9px;margin-bottom:8px}
+#log b{font-weight:600}#log .amt{grid-column:3;grid-row:1}#log .key{grid-column:2;grid-row:1}#log small{grid-column:1/-1;color:var(--mute)}#log small.bad{color:var(--bad)}#log .key{min-height:38px;padding:0 14px}
+details{grid-column:1/-1;font-size:13px;color:var(--mute)}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:6px 0 0}
+dialog{width:min(420px,calc(100vw - 32px));max-height:85dvh;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:22px}dialog::backdrop{background:#000a}
+#dtext{color:var(--mute);margin-top:4px}#dtext:empty{display:none}#opts{display:grid;gap:9px;margin:18px 0 9px}#opts .key{min-height:56px;font-size:17px}#dialog>.key{width:100%}#opts .main{background:var(--pay);border-color:var(--pay);color:#fff}
+@media(max-width:1150px){body{grid-template-columns:76px minmax(0,1fr) 330px}.brand h1,.nav span{display:none}.nav{justify-content:center;padding:0}.brand{padding:0 0 18px;justify-content:center}#cashier{flex-direction:column;gap:2px;justify-content:center;font-size:12px}#cashier span{display:block;text-align:center}#cashier small{display:none}#keys{grid-template-columns:repeat(3,1fr)}#top{flex-wrap:wrap}}
+@media(max-width:760px){body{display:block;height:auto;overflow:visible}#side{flex-direction:row;border:0;border-bottom:1px solid var(--line);padding:8px 14px}.brand{padding:0 6px 0 0}.nav{padding:0 14px}#cashier{margin:0 0 0 auto;border:0;min-height:46px}#items,#log{overflow:visible}#items{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}#sale{border:0;border-top:1px solid var(--line)}#basket{overflow:visible;min-height:0}#search{flex-basis:100%;max-width:none}}
+</style></head><body>
+<nav id="side" aria-label="Main">
+ <div class="brand"><img src="/img/logo.svg" alt=""><h1>Snack Bar POS</h1></div>
+ <button class="nav" id="nav-sales" aria-label="Sales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Sales</span></button>
+ <button class="nav" id="nav-orders" aria-label="Orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span>Orders</span></button>
+ <button class="nav" id="cashier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.500-7 8-7s8 3 8 7"/></svg><span id="who"></span></button>
+</nav>
+<main id="work">
+ <div id="top"><input id="search" type="search" placeholder="Search products" aria-label="Search products"><span id="link" role="status">Loading…</span><time id="clock"></time></div>
+ <section class="view" id="sales" aria-label="Products">
+  <div id="cats" role="group" aria-label="Categories"></div>
+  <div id="items"></div>
+  <div id="keys"><button class="key" id="discount">Discount</button><button class="key" id="hold">Hold</button><button class="key" id="held">Held</button><button class="key" id="refund">Refund</button><button class="key" id="nosale">No sale</button><button class="key danger" id="void">Void sale</button></div>
+ </section>
+ <section class="view" id="orders" aria-label="Orders" hidden>
+  <div class="bar"><h2>Orders</h2><label><input type="checkbox" id="all"> Show single items</label><span class="amt" id="net"></span></div>
+  <p id="empty">Nothing sent yet.</p><ul id="log"></ul>
+ </section>
+</main>
+<aside id="sale" aria-label="Current sale">
+ <header><h2>Current sale</h2><span id="no"></span></header>
+ <p id="none">Tap a product to sell it.</p><ul id="basket"></ul>
+ <dl><dt>Subtotal</dt><dd class="amt" id="sub"></dd><dt id="dlabel">Discount</dt><dd class="amt" id="doff"></dd><dt class="due">Total</dt><dd class="amt due" id="due"></dd></dl>
+ <button id="pay">Pay</button>
+ <p id="msg" role="status"></p>
+</aside>
+<dialog id="dialog" aria-labelledby="dtitle"><h2 id="dtitle"></h2><p id="dtext"></p><div id="opts"></div><button class="key" id="cancel">Cancel</button></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const NAMES={sale:'Sale',void:'Voided sale',refund:'Refund',nosale:'No sale',hold:'Hold',resume:'Resume'};
+let fmt,config,catalog=[],group='All',cashier,demo=false,pending=0,queue=Promise.resolve(),net=0;
+// The open receipt holds only what was accepted. Its number is undefined until the first item is.
+const blank=()=>({receipt:undefined,basket:new Map(),voided:[],discount:0}); // basket: item id -> quantity
+let sale=blank(),held=[];
+
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const button=(text,cls,onclick)=>{const b=el('button',cls,text);b.type='button';b.onclick=onclick;return b};
+const money=cents=>fmt.format(cents/100);
+const itemOf=id=>catalog.find(i=>i.id===id);
+const lineCents=(id,qty)=>Math.round(itemOf(id).price*100)*qty;
+const linesOf=s=>[...s.basket].map(([itemId,qty])=>({itemId,qty}));
+function sums(s){const sub=[...s.basket].reduce((t,[id,q])=>t+lineCents(id,q),0),off=Math.round(sub*s.discount/100);return{sub,off,due:sub-off}}
+function say(text,cls=''){$('msg').textContent=text;$('msg').className=cls}
+
+function showLink(l){demo=l.state==='demo';$('link').dataset.s=l.state;$('link').title=l.detail;
+ $('link').textContent={demo:'Demo mode: nothing is sent',connected:'Connected to Alta Video',connecting:'Connecting to Alta Video…',error:'Alta Video error'}[l.state]}
+
+// Actions run one at a time in click order, so quick clicks are neither lost nor mixed up.
+function enqueue(job){
+ pending++;render();
+ queue=queue.then(job).catch(e=>{console.error(e);say('Something went wrong. Reload the page.','bad')}).finally(()=>{pending--;render()});
+}
+const addItem=id=>enqueue(async()=>{
+ const qty=(sale.basket.get(id)||0)+1;
+ if(qty>99)return say('The most you can sell is 99 of one item.','bad');
+ const d=await send({action:'item',receipt:sale.receipt,lines:[{itemId:id,qty:1}]});
+ if(d){sale.receipt=d.receipt;sale.basket.set(id,qty)}
+});
+const removeItem=(id,qty)=>enqueue(async()=>{
+ if(!await send({action:'voidline',receipt:sale.receipt,lines:[{itemId:id,qty}]}))return;
+ const left=sale.basket.get(id)-qty;if(left)sale.basket.set(id,left);else sale.basket.delete(id);
+ sale.voided.push({itemId:id,qty});
+});
+// Closes the open receipt. It stays open when sending fails, so it can be closed again.
+const finish=body=>enqueue(async()=>{if(await send({receipt:sale.receipt,lines:linesOf(sale),discount:sale.discount,...body}))sale=blank()});
+const hold=()=>enqueue(async()=>{if(await send({action:'hold',receipt:sale.receipt,lines:linesOf(sale)})){held.push(sale);sale=blank()}});
+const resume=s=>enqueue(async()=>{if(await send({action:'resume',receipt:s.receipt,lines:linesOf(s)})){held=held.filter(h=>h!==s);sale=s}});
+
+function render(){
+ const busy=pending>0,some=sale.basket.size>0,focus=document.activeElement?.dataset.key,{sub,off,due}=sums(sale);
+ $('basket').replaceChildren(...[...sale.basket].map(([id,qty])=>{
+  const name=itemOf(id).name,li=el('li','line'),q=el('div','qty');
+  const sq=(text,label,cls,k,fn,off)=>{const b=button(text,'sq '+cls,fn);b.title=label;b.setAttribute('aria-label',label+' '+name);b.dataset.key=k+id;b.disabled=busy||off;return b};
+  q.append(sq('−','One less','','less-',()=>removeItem(id,1),qty<=1),el('span','amt',qty),sq('+','One more','','more-',()=>addItem(id),qty>=99));
+  li.append(el('span','',name),q,el('span','amt',money(lineCents(id,qty))),sq('✕','Void line','danger','void-',()=>removeItem(id,qty)));return li}),
+  ...sale.voided.map(v=>el('li','voided','Voided: '+v.qty+' x '+itemOf(v.itemId).name)));
+ $('none').hidden=some||sale.voided.length>0;$('no').textContent=sale.receipt?'#'+sale.receipt:'';
+ $('sub').textContent=money(sub);$('doff').textContent=off?'−'+money(off):money(0);$('dlabel').textContent=sale.discount?'Discount '+sale.discount+'%':'Discount';$('due').textContent=money(due);
+ $('pay').textContent=some?'Pay '+money(due):'Pay';
+ for(const id of['pay','discount','hold','refund'])$(id).disabled=busy||!some;
+ $('void').disabled=busy||!sale.receipt;$('nosale').disabled=$('cashier').disabled=busy;
+ $('held').disabled=busy||!held.length;$('held').textContent=held.length?'Held ('+held.length+')':'Held';
+ for(const b of document.querySelectorAll('#log .key'))b.disabled=busy||b.dataset.done==='1';
+ $('who').replaceChildren(el('small','','Cashier'),cashier);$('cashier').setAttribute('aria-label','Cashier '+cashier+', change');
+ $('net').textContent=(demo?'Net, simulated ':'Net sales ')+money(net);
+ if(focus)document.querySelector('[data-key="'+focus+'"]')?.focus();
+}
+
+function renderItems(){
+ const find=$('search').value.trim().toLowerCase();
+ for(const c of $('cats').children)c.setAttribute('aria-pressed',c.textContent===group);
+ const list=catalog.filter(i=>(group==='All'||i.group===group)&&i.name.toLowerCase().includes(find));
+ $('items').replaceChildren(...list.map(i=>{const b=button('','item',()=>addItem(i.id)),im=el('img');im.src='/img/'+i.image;im.alt='';b.append(im,el('b','',i.name),el('span','amt',fmt.format(i.price)));return b}));
+ if(!list.length)$('items').append(el('p','','No product found.'));
+}
+
+// Item clicks and voided lines are named by item, everything else by receipt.
+const lineText=b=>b.action==='item'||b.action==='voidline'?(b.action==='voidline'?'Void line: ':'')+b.lines[0].qty+' x '+itemOf(b.lines[0].itemId).name:'';
+
+// Sends one till action and adds it to Orders. Returns the answer when it was accepted.
+async function send(action){
+ const body={cashier,...action},item=lineText(body);say('Sending '+(item||NAMES[body.action].toLowerCase())+'…');
+ const li=el('li'),title=el('b','',item||NAMES[body.action]),amt=el('span','amt'),st=el('small');
+ li.append(title,amt,st);
+ const by=new Date().toLocaleTimeString()+' · '+body.cashier+' · ';let accepted=null;
+ const fail=text=>{st.textContent=by+text;st.className='bad';say((item||NAMES[body.action])+': '+text,'bad')};
+ try{
+  const r=await fetch('/api/transaction',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();if(d.link)showLink(d.link);
+  if(d.receipt){if(!item)title.textContent+=' #'+d.receipt;if(body.action!=='nosale')amt.textContent=(body.action==='refund'?'−':'')+money(d.totalCents)}
+  if(d.ok){accepted=d;if(body.action==='sale')net+=d.totalCents;if(body.action==='refund')net-=d.totalCents;
+   const how=d.demo?'Simulated, not sent':'Accepted by Alta Video ('+d.status+')';st.textContent=by+how;say(title.textContent+' · '+how,d.demo?'demo':'ok');
+   if(body.action==='sale'){const b=button('Refund','key',()=>choose('Refund sale #'+d.receipt,money(d.totalCents)+' will be refunded to '+body.payment.toLowerCase()+'.',[['Refund '+money(d.totalCents),()=>enqueue(async()=>{
+     if(await send({action:'refund',lines:body.lines,discount:body.discount,payment:body.payment,originalReceipt:d.receipt})){b.dataset.done='1';b.textContent='Refunded'}})]]));
+    b.setAttribute('aria-label','Refund sale #'+d.receipt);amt.after(b)}
+   else if(item)li.className='single';
+  }else fail('Not accepted. '+d.error);
+  if(d.payload){const de=el('details');de.append(el('summary','','Message'),el('pre','',JSON.stringify(d.payload,null,2)));li.append(de)}
+ }catch{fail('Not confirmed. The POS server is not responding.')}
+ $('log').prepend(li);filterLog();return accepted;
+}
+// Single items are hidden unless asked for. Failed ones always show.
+function filterLog(){for(const li of $('log').children)li.hidden=li.className==='single'&&!$('all').checked;$('empty').hidden=[...$('log').children].some(li=>!li.hidden)}
+
+// Shows a list of large buttons. Each option is [label, what to do, 'main' to highlight it].
+function choose(title,text,options){
+ $('dtitle').textContent=title;$('dtext').textContent=text;
+ $('opts').replaceChildren(...options.map(([label,fn,cls=''])=>button(label,'key '+cls,()=>{$('dialog').close();fn()})));$('dialog').showModal();
+}
+const payments=(action,word)=>config.payments.map(p=>[word+p.toLowerCase(),()=>finish({action,payment:p}),action==='sale'?'main':'']);
+$('cancel').onclick=()=>$('dialog').close();
+$('pay').onclick=()=>choose('Pay '+money(sums(sale).due),'How is the customer paying?',payments('sale','Pay by '));
+$('refund').onclick=()=>choose('Refund '+money(sums(sale).due),'Refunds the current items without a receipt. To refund an earlier sale, use Orders.',payments('refund','Refund to '));
+$('discount').onclick=()=>choose('Discount','',config.discounts.map(d=>[d?d+'%':'No discount',()=>{sale.discount=d;render()},d===sale.discount?'main':'']));
+$('void').onclick=()=>choose('Void this sale?','It is reported to Alta Video as a voided sale.',[['Void sale',()=>finish({action:'void'}),'danger']]);
+$('nosale').onclick=()=>enqueue(()=>send({action:'nosale'}));
+$('hold').onclick=hold;
+$('held').onclick=()=>sale.receipt?choose('Held sales','Pay, hold or void the current sale first.',[])
+ :choose('Held sales','Choose the sale to continue.',held.map(s=>['#'+s.receipt+' · '+money(sums(s).due),()=>resume(s)]));
+$('cashier').onclick=()=>choose('Cashier','',config.cashiers.map(c=>[c,()=>{cashier=c;render()},c===cashier?'main':'']));
+$('search').oninput=()=>{show('sales');renderItems()};
+$('all').onchange=filterLog;
+function show(v){for(const n of['sales','orders']){$(n).hidden=n!==v;if(n===v)$('nav-'+n).setAttribute('aria-current','page');else $('nav-'+n).removeAttribute('aria-current')}}
+$('nav-sales').onclick=()=>show('sales');$('nav-orders').onclick=()=>show('orders');
+const tick=()=>{$('clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};tick();setInterval(tick,1000);
+
+const state=async()=>(await fetch('/api/state')).json();
+const offline=()=>showLink({state:'error',detail:'POS server not responding'});
+state().then(s=>{
+ config=s;catalog=s.catalog;cashier=s.cashiers[0];fmt=new Intl.NumberFormat(undefined,{style:'currency',currency:s.currency});showLink(s.link);$('link').after(el('span','',s.registerId));
+ for(const g of['All',...new Set(catalog.map(i=>i.group))])$('cats').append(button(g,'chip',()=>{group=g;renderItems()}));
+ show('sales');renderItems();render();
+ setInterval(()=>state().then(s=>showLink(s.link)).catch(offline),10000)
+}).catch(offline);
+</script></body></html>

@@ -1,0 +1,14 @@
+[
+  {"id":"coffee","name":"Coffee","price":"2.50","image":"coffee.jpg","group":"Drinks"},
+  {"id":"tea","name":"Tea","price":"2.20","image":"tea.jpg","group":"Drinks"},
+  {"id":"cola","name":"Cola","price":"2.80","image":"cola.jpg","group":"Drinks"},
+  {"id":"juice","name":"Orange juice","price":"1.90","image":"juice.jpg","group":"Drinks"},
+  {"id":"chips","name":"Chips","price":"1.80","image":"chips.jpg","group":"Snacks"},
+  {"id":"popcorn","name":"Popcorn","price":"2.40","image":"popcorn.jpg","group":"Snacks"},
+  {"id":"pretzel","name":"Pretzel","price":"2.00","image":"pretzel.jpg","group":"Snacks"},
+  {"id":"chocolate","name":"Chocolate bar","price":"1.60","image":"chocolate.jpg","group":"Snacks"},
+  {"id":"sandwich","name":"Sandwich","price":"5.50","image":"sandwich.jpg","group":"Bakery"},
+  {"id":"croissant","name":"Croissant","price":"2.30","image":"croissant.jpg","group":"Bakery"},
+  {"id":"doughnut","name":"Doughnut","price":"2.10","image":"doughnut.jpg","group":"Bakery"},
+  {"id":"cookie","name":"Cookie","price":"1.50","image":"cookie.jpg","group":"Bakery"}
+]
